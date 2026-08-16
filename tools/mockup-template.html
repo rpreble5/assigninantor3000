@@ -1,0 +1,638 @@
+<title>Assigninantor 3000</title>
+<style>
+/*__FONT_CSS__*/
+
+/* ---------------------------------------------------------------------------
+   Design system.
+
+   Deliberately committed to one warm look rather than adapting to a dark theme:
+   the whole point of the palette is that it reads as a break from clinical
+   software, and a dark inversion of cream is just grey. Every colour is painted
+   explicitly so nothing is inherited from the host page.
+   --------------------------------------------------------------------------- */
+:root {
+  --cream:      #FDFAF3;
+  --cream-deep: #F6EFE2;
+  --card:       #FFFFFF;
+  --ink:        #4A4540;
+  --ink-soft:   #857B71;
+  --ink-faint:  #B0A69B;
+  --line:       #EAE1D2;
+  --line-soft:  #F1EADC;
+
+  /* Team identity. Never used for meaning — only for identity. */
+  --blush:      #E8A0A8;
+  --periwinkle: #9AA7E0;
+  --mint:       #86C4A8;
+  --butter:     #F0C96B;
+
+  /* Semantics live outside the team palette so a warning can never read as a
+     team, and each one is paired with an icon or a word so colour is never the
+     only carrier of meaning. */
+  --coral:      #CE6551;
+  --coral-bg:   #FBEDE9;
+  --slate:      #6F7C96;
+  --slate-bg:   #EEF1F6;
+
+  --radius:     14px;
+  --shadow-sm:  0 1px 2px rgba(74,69,64,.06), 0 2px 6px rgba(74,69,64,.05);
+  --shadow-md:  0 2px 4px rgba(74,69,64,.07), 0 8px 20px rgba(74,69,64,.09);
+  --shadow-lg:  0 8px 16px rgba(74,69,64,.10), 0 22px 48px rgba(74,69,64,.16);
+  --font: Nunito, ui-rounded, "SF Pro Rounded", "Segoe UI Rounded",
+          "Hiragino Maru Gothic ProN", Quicksand, Verdana, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font);
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Faint paper grain. Fixed and non-interactive so it never intercepts a drag. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: .55;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.055'/%3E%3C/svg%3E");
+}
+
+.page {
+  position: relative;
+  z-index: 1;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 34px 30px 90px;
+}
+
+/* ---- Header ------------------------------------------------------------- */
+.masthead { display: flex; align-items: flex-end; justify-content: space-between; gap: 28px; flex-wrap: wrap; }
+.date-line { font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-faint); }
+h1 { font-size: 34px; font-weight: 800; letter-spacing: -.02em; margin: 4px 0 6px; }
+.subtitle { color: var(--ink-soft); font-size: 15px; font-weight: 600; }
+.subtitle .off { color: var(--coral); }
+
+.squiggle { display: block; width: 100%; height: 12px; margin: 20px 0 24px; color: var(--line); }
+
+/* ---- Tabs --------------------------------------------------------------- */
+.tabs { display: inline-flex; background: var(--cream-deep); border-radius: 999px; padding: 4px; gap: 3px; }
+.tab {
+  appearance: none; border: 0; cursor: pointer; font-family: var(--font);
+  font-size: 14px; font-weight: 700; color: var(--ink-soft);
+  padding: 9px 20px; border-radius: 999px; background: transparent;
+  transition: background .15s ease, color .15s ease, box-shadow .15s ease;
+}
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] { background: var(--card); color: var(--ink); box-shadow: var(--shadow-sm); }
+
+.toolbar { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-bottom: 22px; }
+.toolbar-right { display: flex; align-items: center; gap: 12px; }
+
+.btn {
+  appearance: none; cursor: pointer; font-family: var(--font); font-size: 14px; font-weight: 700;
+  padding: 10px 18px; border-radius: 999px; border: 1.5px solid var(--line);
+  background: var(--card); color: var(--ink); box-shadow: var(--shadow-sm);
+  transition: transform .12s ease, box-shadow .15s ease, border-color .15s ease;
+}
+.btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); border-color: var(--ink-faint); }
+.btn:active { transform: translateY(0); }
+.btn[disabled] { opacity: .45; cursor: default; transform: none; box-shadow: none; }
+.btn-primary { background: var(--ink); color: #FCF8F1; border-color: var(--ink); }
+
+.changes-pill {
+  font-size: 13px; font-weight: 700; color: var(--ink-soft);
+  background: var(--cream-deep); padding: 8px 15px; border-radius: 999px;
+}
+.changes-pill.active { background: var(--slate-bg); color: var(--slate); }
+
+/* ---- PHI banner --------------------------------------------------------- */
+.phi {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13px; font-weight: 600; color: var(--ink-soft);
+  background: var(--cream-deep); border: 1.5px dashed var(--line);
+  border-radius: var(--radius); padding: 11px 16px; margin-bottom: 24px;
+}
+.phi svg { flex: none; color: var(--ink-faint); }
+
+/* ---- Board -------------------------------------------------------------- */
+.board { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 22px; align-items: start; }
+
+.team {
+  background: var(--card); border-radius: 20px; padding: 0 0 14px;
+  box-shadow: var(--shadow-sm); overflow: hidden;
+}
+.team-band { height: 7px; }
+.team-head { padding: 16px 20px 14px; border-bottom: 1.5px solid var(--line-soft); }
+.lane-rule { height: 1.5px; background: var(--line-soft); margin: 10px 20px 2px; border-radius: 2px; }
+.team-name { font-size: 20px; font-weight: 800; letter-spacing: -.01em; display: flex; align-items: center; gap: 9px; }
+.team-dot { width: 11px; height: 11px; border-radius: 50%; flex: none; }
+.team-meta { font-size: 13.5px; font-weight: 600; color: var(--ink-soft); margin-top: 3px; }
+
+.lane { padding: 14px 14px 4px; border-radius: 14px; margin: 8px 6px; transition: background .15s ease, box-shadow .15s ease; }
+.lane.drop-target { background: var(--cream-deep); box-shadow: inset 0 0 0 2px var(--ink-faint); }
+
+.lane-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 0 4px 8px; }
+.lane-name { font-size: 15.5px; font-weight: 800; }
+.lane-count { font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+.lane-count.over { color: var(--coral); }
+
+/* Segmented load bar: one pip per patient, a notch at the day's fair share.
+   Reads as count, target and overage all at once, without a legend. */
+.pips { display: flex; gap: 3px; align-items: center; padding: 0 4px 10px; flex-wrap: wrap; }
+.pip { width: 13px; height: 7px; border-radius: 3px; background: var(--line); }
+.pip.filled { background: var(--ink-faint); }
+.pip.over { background: var(--coral); }
+.pip-notch { width: 2px; height: 13px; border-radius: 2px; background: var(--ink-faint); opacity: .55; margin: 0 2px; }
+
+.cards { display: flex; flex-direction: column; gap: 7px; min-height: 26px; }
+
+.card {
+  background: var(--card); border: 1.5px solid var(--line); border-radius: var(--radius);
+  padding: 9px 12px; cursor: grab; user-select: none;
+  display: flex; align-items: center; gap: 10px;
+  box-shadow: var(--shadow-sm);
+  transition: transform .12s ease, box-shadow .15s ease, border-color .15s ease;
+}
+.card:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); border-color: var(--ink-faint); }
+.card.dragging { opacity: .55; transform: rotate(2deg) scale(1.03); box-shadow: var(--shadow-lg); cursor: grabbing; }
+.card.moved { border-color: var(--slate); background: var(--slate-bg); }
+
+.room { font-size: 16px; font-weight: 800; letter-spacing: -.01em; min-width: 42px; }
+.tag {
+  font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+  color: var(--ink-soft); background: var(--cream-deep); padding: 2px 7px; border-radius: 6px;
+}
+.card-spacer { flex: 1; }
+.streak { font-size: 12.5px; font-weight: 700; color: var(--ink-faint); white-space: nowrap; display: flex; align-items: center; gap: 4px; }
+.streak.strong { color: var(--ink-soft); }
+.streak svg { color: var(--butter); }
+
+.flag {
+  font-size: 11px; font-weight: 800; letter-spacing: .03em; text-transform: uppercase;
+  padding: 2px 7px; border-radius: 6px; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+}
+.flag-new { color: var(--slate); background: var(--slate-bg); }
+.flag-moved { color: var(--coral); background: var(--coral-bg); }
+/* An unavoidable handoff — the previous intern is off — is information, not a warning.
+   Flagging it in coral alongside real breaks buries the signal we actually care about. */
+.flag-inherited { color: var(--ink-soft); background: var(--cream-deep); text-transform: none; letter-spacing: 0; font-weight: 700; }
+
+.empty-lane { font-size: 13px; font-weight: 600; color: var(--ink-faint); font-style: italic; padding: 6px 4px 10px; }
+
+/* ---- Why panel ---------------------------------------------------------- */
+.why {
+  position: fixed; z-index: 40; max-width: 290px;
+  background: var(--ink); color: #FBF7F0; border-radius: 12px;
+  padding: 12px 14px; font-size: 13.5px; font-weight: 600; line-height: 1.45;
+  box-shadow: var(--shadow-lg); pointer-events: none; opacity: 0; transition: opacity .12s ease;
+}
+.why.show { opacity: 1; }
+.why b { font-weight: 800; }
+.why .why-sub { color: #C9BFB2; font-weight: 600; display: block; margin-top: 5px; font-size: 12.5px; }
+
+/* ---- Proposals ---------------------------------------------------------- */
+.proposals { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 20px; }
+.proposal {
+  background: var(--card); border: 2px solid var(--line); border-radius: 20px; padding: 22px 22px 20px;
+  box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 16px;
+  transition: transform .14s ease, box-shadow .16s ease, border-color .16s ease;
+}
+.proposal:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.proposal.chosen { border-color: var(--ink); box-shadow: var(--shadow-md); }
+.proposal h3 { font-size: 20px; font-weight: 800; margin: 0; letter-spacing: -.01em; }
+.proposal .blurb { font-size: 14px; font-weight: 600; color: var(--ink-soft); margin: 0; min-height: 42px; }
+
+.stats { display: flex; flex-direction: column; gap: 1px; background: var(--line-soft); border-radius: 12px; overflow: hidden; }
+.stat { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; background: var(--card); padding: 9px 13px; }
+.stat-label { font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+.stat-value { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.stat-value.good { color: var(--ink); }
+.stat-value.warn { color: var(--coral); }
+
+.mini { display: flex; flex-direction: column; gap: 6px; }
+.mini-row { display: flex; align-items: center; gap: 9px; }
+.mini-name { font-size: 12.5px; font-weight: 700; color: var(--ink-soft); width: 52px; flex: none; }
+.mini-bar { flex: 1; height: 9px; border-radius: 5px; background: var(--line-soft); overflow: hidden; }
+.mini-fill { display: block; height: 100%; border-radius: 5px; }
+.mini-num { font-size: 12.5px; font-weight: 800; width: 18px; text-align: right; font-variant-numeric: tabular-nums; }
+.mini-num.over { color: var(--coral); }
+
+.section-title { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-faint); }
+
+.note {
+  margin-top: 26px; font-size: 13.5px; font-weight: 600; color: var(--ink-soft);
+  background: var(--cream-deep); border-radius: var(--radius); padding: 14px 18px;
+}
+.note b { color: var(--ink); font-weight: 800; }
+
+[hidden] { display: none !important; }
+
+@media print {
+  body::before, .tabs, .toolbar, .phi { display: none; }
+  .team { break-inside: avoid; box-shadow: none; border: 1.5px solid var(--line); }
+}
+</style>
+
+<div class="page">
+  <header class="masthead">
+    <div>
+      <div class="date-line" id="date-line"></div>
+      <h1>Today's Teams</h1>
+      <div class="subtitle" id="subtitle"></div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="tab-proposals" aria-selected="true">Compare proposals</button>
+      <button class="tab" role="tab" id="tab-board" aria-selected="false">The board</button>
+    </div>
+  </header>
+
+  <svg class="squiggle" viewBox="0 0 1200 12" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 6 Q 30 1, 60 6 T 120 6 T 180 6 T 240 6 T 300 6 T 360 6 T 420 6 T 480 6 T 540 6 T 600 6 T 660 6 T 720 6 T 780 6 T 840 6 T 900 6 T 960 6 T 1020 6 T 1080 6 T 1140 6 T 1200 6"
+          fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+  </svg>
+
+  <div class="phi">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+      <path d="M12 2 4 6v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10V6z"/>
+    </svg>
+    <span>Room numbers only — no names, no MRNs, no clinical detail. There is nowhere in this system to put them.</span>
+  </div>
+
+  <!-- ---- Proposals view ------------------------------------------------- -->
+  <section id="view-proposals">
+    <div class="toolbar">
+      <div class="section-title">Three ways to divide today's list</div>
+    </div>
+    <div class="proposals" id="proposals"></div>
+    <div class="note" id="proposal-note"></div>
+  </section>
+
+  <!-- ---- Board view ----------------------------------------------------- -->
+  <section id="view-board" hidden>
+    <div class="toolbar">
+      <div class="section-title" id="board-source"></div>
+      <div class="toolbar-right">
+        <span class="changes-pill" id="changes">No manual changes</span>
+        <button class="btn" id="reset">Reset to proposal</button>
+      </div>
+    </div>
+    <div class="board" id="board"></div>
+    <div class="note">
+      <b>Drag any card to another intern.</b> Load bars update as you go, and a pip turns
+      coral once someone passes the day's fair share. In the real app a manual move is
+      saved as history, so tomorrow's solver treats it as continuity and keeps that
+      patient where you put them.
+    </div>
+  </section>
+</div>
+
+<div class="why" id="why"></div>
+
+<script>
+const DATA = /*__DATA__*/ null;
+
+// People who are off today still get named: the board explains a handoff by saying who
+// the patient came from, and that person is precisely the one who is not working.
+const nameOf = {};
+for (const p of DATA.attendings.concat(DATA.interns, DATA.internsOffToday)) nameOf[p.id] = p.name;
+const patientOf = {};
+for (const p of DATA.patients) patientOf[p.id] = p;
+const teamOf = {};
+for (const t of DATA.teams) teamOf[t.id] = t;
+
+let chosenKey = 'balanced';
+let board = null;   // { internOfPatient, teamOfPatient } — live, drag-editable
+let baseline = null;
+
+// ---- Proposals ------------------------------------------------------------
+function renderProposals() {
+  const host = document.getElementById('proposals');
+  host.innerHTML = '';
+
+  for (const proposal of DATA.proposals) {
+    const m = proposal.metrics;
+    const el = document.createElement('div');
+    el.className = 'proposal' + (proposal.key === chosenKey ? ' chosen' : '');
+
+    const loads = m.loads.slice().sort((a, b) => b.load - a.load);
+    const peak = Math.max.apply(null, loads.map(l => l.load).concat([1]));
+
+    el.innerHTML = [
+      '<div>',
+      '<h3>' + proposal.label + '</h3>',
+      '<p class="blurb">' + proposal.blurb + '</p>',
+      '</div>',
+      '<div class="stats">',
+      stat('Continuity kept', m.totalContinuity.toFixed(1), false),
+      stat('Pairings held from yesterday', m.pairingsPreserved, false),
+      stat('Avoidable handoffs', m.handoffsBroken, m.handoffsBroken > 0),
+      stat('Busiest minus quietest list', m.loadSpread, m.loadSpread > 3),
+      stat('Interns over fair share', m.overTarget, m.overTarget > 0),
+      '</div>',
+      '<div class="mini">',
+      '<div class="section-title">Lists</div>',
+      loads.map(l => miniRow(l, peak)).join(''),
+      '</div>',
+      '<button class="btn btn-primary" data-key="' + proposal.key + '">Use this one</button>',
+    ].join('');
+
+    el.querySelector('button').addEventListener('click', () => {
+      chosenKey = proposal.key;
+      applyProposal();
+      showView('board');
+    });
+    host.appendChild(el);
+  }
+
+  const best = DATA.proposals.reduce((a, b) =>
+    a.metrics.totalContinuity >= b.metrics.totalContinuity ? a : b);
+  const flattest = DATA.proposals.reduce((a, b) =>
+    a.metrics.loadSpread <= b.metrics.loadSpread ? a : b);
+  document.getElementById('proposal-note').innerHTML =
+    '<b>' + best.label + '</b> preserves the most continuity (' +
+    best.metrics.totalContinuity.toFixed(1) + '), and <b>' + flattest.label +
+    '</b> gives the flattest lists (spread of ' + flattest.metrics.loadSpread +
+    '). Every option is scored the same way, so these numbers are directly comparable — ' +
+    'the only thing that changes between them is how expensive it is to go over the cap.';
+}
+
+function stat(label, value, warn) {
+  return '<div class="stat"><span class="stat-label">' + label +
+    '</span><span class="stat-value ' + (warn ? 'warn' : 'good') + '">' + value + '</span></div>';
+}
+
+function miniRow(load, peak) {
+  const team = teamOf[load.teamId];
+  const pct = Math.round((load.load / peak) * 100);
+  return '<div class="mini-row">' +
+    '<span class="mini-name">' + (nameOf[load.personId] || load.personId) + '</span>' +
+    '<span class="mini-bar"><span class="mini-fill" style="width:' + pct + '%;background:' +
+      (load.overBy > 0 ? 'var(--coral)' : (team ? team.color : 'var(--ink-faint)')) + '"></span></span>' +
+    '<span class="mini-num ' + (load.overBy > 0 ? 'over' : '') + '">' + load.load + '</span>' +
+    '</div>';
+}
+
+// ---- Board ----------------------------------------------------------------
+function applyProposal() {
+  const proposal = DATA.proposals.find(p => p.key === chosenKey);
+  board = {
+    internOfPatient: Object.assign({}, proposal.internOfPatient),
+    teamOfPatient: Object.assign({}, proposal.teamOfPatient),
+  };
+  baseline = JSON.parse(JSON.stringify(board));
+  renderBoard();
+}
+
+function currentProposal() {
+  return DATA.proposals.find(p => p.key === chosenKey);
+}
+
+function fairShare() {
+  const loads = currentProposal().metrics.loads;
+  return loads.length ? loads[0].target : 0;
+}
+
+function renderBoard() {
+  const proposal = currentProposal();
+  const host = document.getElementById('board');
+  host.innerHTML = '';
+  const target = fairShare();
+
+  document.getElementById('board-source').textContent = 'Showing: ' + proposal.label;
+
+  for (const team of DATA.teams) {
+    const teamInterns = (proposal.internsOfTeam[team.id] || []);
+    const attendingId = proposal.attendingOfTeam[team.id];
+    const census = DATA.patients.filter(p => board.teamOfPatient[p.id] === team.id);
+
+    const el = document.createElement('div');
+    el.className = 'team';
+    el.innerHTML =
+      '<div class="team-band" style="background:' + team.color + '"></div>' +
+      '<div class="team-head" style="background:' + tint(team.color, 0.1) + '">' +
+        '<div class="team-name"><span class="team-dot" style="background:' + team.color + '"></span>' +
+          team.name + '</div>' +
+        '<div class="team-meta">' + (attendingId ? nameOf[attendingId] : 'No attending') +
+          ' · ' + plural(census.length, 'patient') + '</div>' +
+      '</div>';
+
+    teamInterns.forEach((internId, i) => {
+      if (i > 0) {
+        const rule = document.createElement('div');
+        rule.className = 'lane-rule';
+        el.appendChild(rule);
+      }
+      el.appendChild(renderLane(internId, team, target));
+    });
+    host.appendChild(el);
+  }
+  updateChanges();
+}
+
+function renderLane(internId, team, target) {
+  const mine = DATA.patients.filter(p => board.internOfPatient[p.id] === internId);
+  const lane = document.createElement('div');
+  lane.className = 'lane';
+  lane.dataset.intern = internId;
+  lane.dataset.team = team.id;
+
+  const over = mine.length > target;
+  const head = document.createElement('div');
+  head.className = 'lane-head';
+  head.innerHTML =
+    '<span class="lane-name">' + (nameOf[internId] || internId) + '</span>' +
+    '<span class="lane-count ' + (over ? 'over' : '') + '">' + plural(mine.length, 'patient') +
+      (over ? ' · ' + (mine.length - target) + ' over' : '') + '</span>';
+  lane.appendChild(head);
+
+  const pips = document.createElement('div');
+  pips.className = 'pips';
+  const shown = Math.max(mine.length, target);
+  for (let i = 0; i < shown; i += 1) {
+    if (i === target && mine.length > target) {
+      const notch = document.createElement('span');
+      notch.className = 'pip-notch';
+      notch.title = 'fair share for today: ' + target;
+      pips.appendChild(notch);
+    }
+    const pip = document.createElement('span');
+    pip.className = 'pip' + (i < mine.length ? (i >= target ? ' over' : ' filled') : '');
+    pips.appendChild(pip);
+  }
+  lane.appendChild(pips);
+
+  const cards = document.createElement('div');
+  cards.className = 'cards';
+  if (mine.length === 0) {
+    cards.innerHTML = '<div class="empty-lane">No patients yet — drop one here.</div>';
+  }
+  for (const patient of mine) cards.appendChild(renderCard(patient, internId));
+  lane.appendChild(cards);
+
+  lane.addEventListener('dragover', ev => { ev.preventDefault(); lane.classList.add('drop-target'); });
+  lane.addEventListener('dragleave', () => lane.classList.remove('drop-target'));
+  lane.addEventListener('drop', ev => {
+    ev.preventDefault();
+    lane.classList.remove('drop-target');
+    const patientId = ev.dataTransfer.getData('text/plain');
+    if (!patientId) return;
+    board.internOfPatient[patientId] = internId;
+    board.teamOfPatient[patientId] = team.id;
+    renderBoard();
+  });
+
+  return lane;
+}
+
+function renderCard(patient, internId) {
+  const why = currentProposal().rationale[patient.id] || {};
+  const moved = baseline && baseline.internOfPatient[patient.id] !== internId;
+
+  const card = document.createElement('div');
+  card.className = 'card' + (moved ? ' moved' : '');
+  card.draggable = true;
+  card.dataset.patient = patient.id;
+
+  let right;
+  if (moved) {
+    right = '<span class="flag flag-moved">moved by you</span>';
+  } else if (why.isNewPatient) {
+    right = '<span class="flag flag-new">new</span>';
+  } else if (why.changedIntern && why.previousInternAway) {
+    const prev = nameOf[why.previousInternId] || why.previousInternId;
+    right = '<span class="flag flag-inherited">from ' + prev + '</span>';
+  } else if (why.changedIntern) {
+    right = '<span class="flag flag-moved">changed</span>';
+  } else {
+    const strong = (why.daysWithIntern || 0) >= 5;
+    right = '<span class="streak' + (strong ? ' strong' : '') + '">' +
+      (strong ? star() : '') + (why.daysWithIntern || 0) + 'd</span>';
+  }
+
+  card.innerHTML =
+    '<span class="room">' + patient.room + '</span>' +
+    (patient.tag ? '<span class="tag">' + patient.tag + '</span>' : '') +
+    '<span class="card-spacer"></span>' + right;
+
+  card.addEventListener('dragstart', ev => {
+    ev.dataTransfer.setData('text/plain', patient.id);
+    ev.dataTransfer.effectAllowed = 'move';
+    card.classList.add('dragging');
+    hideWhy();
+  });
+  card.addEventListener('dragend', () => card.classList.remove('dragging'));
+  card.addEventListener('mouseenter', ev => showWhy(ev, patient, internId, why, moved));
+  card.addEventListener('mouseleave', hideWhy);
+
+  return card;
+}
+
+function plural(n, word) {
+  return n + ' ' + word + (n === 1 ? '' : 's');
+}
+
+/** Team colour at low alpha, for backgrounds that should read as identity not emphasis. */
+function tint(hex, alpha) {
+  const n = parseInt(hex.slice(1), 16);
+  return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + alpha + ')';
+}
+
+function star() {
+  return '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
+    '<path d="M12 2l2.9 6.3 6.6.8-4.9 4.5 1.3 6.6L12 17l-5.9 3.2 1.3-6.6L2.5 9.1l6.6-.8z"/></svg>';
+}
+
+// ---- Why panel ------------------------------------------------------------
+function showWhy(ev, patient, internId, why, moved) {
+  const el = document.getElementById('why');
+  const who = nameOf[internId] || internId;
+  const prev = why.previousInternId ? (nameOf[why.previousInternId] || why.previousInternId) : null;
+
+  let headline;
+  let sub;
+  if (moved) {
+    headline = 'You moved Room ' + patient.room + ' to ' + who + '.';
+    sub = 'In the real app this is saved, and tomorrow it counts as continuity.';
+  } else if (why.isNewPatient) {
+    headline = 'Room ' + patient.room + ' is new — nobody has followed them yet.';
+    sub = 'Placed with ' + who + ' because they had room under the cap.';
+  } else if (why.changedIntern && why.previousInternAway) {
+    headline = 'Room ' + patient.room + ' moves to ' + who + '.';
+    sub = prev + ' followed them but is off today, so this handoff was unavoidable.';
+  } else if (why.changedIntern) {
+    headline = 'Room ' + patient.room + ' moves from ' + prev + ' to ' + who + '.';
+    sub = 'Continuity gave way to keeping the lists from running away.';
+  } else {
+    headline = who + ' has followed Room ' + patient.room + ' for ' + why.daysWithIntern +
+      ' day' + (why.daysWithIntern === 1 ? '' : 's') + '.';
+    sub = 'Continuity score ' + (why.score || 0).toFixed(2) + ' — kept together.';
+  }
+
+  el.innerHTML = '<b>' + headline + '</b><span class="why-sub">' + sub + '</span>';
+  el.classList.add('show');
+  const r = ev.currentTarget.getBoundingClientRect();
+  const top = Math.min(r.bottom + 9, window.innerHeight - 110);
+  el.style.top = top + 'px';
+  el.style.left = Math.min(r.left, window.innerWidth - 310) + 'px';
+}
+
+function hideWhy() {
+  document.getElementById('why').classList.remove('show');
+}
+
+// ---- Chrome ---------------------------------------------------------------
+function updateChanges() {
+  let n = 0;
+  for (const id of Object.keys(board.internOfPatient)) {
+    if (board.internOfPatient[id] !== baseline.internOfPatient[id]) n += 1;
+  }
+  const pill = document.getElementById('changes');
+  pill.textContent = n === 0 ? 'No manual changes' :
+    n + ' manual change' + (n === 1 ? '' : 's');
+  pill.classList.toggle('active', n > 0);
+  document.getElementById('reset').disabled = n === 0;
+}
+
+function showView(which) {
+  const onBoard = which === 'board';
+  document.getElementById('view-board').hidden = !onBoard;
+  document.getElementById('view-proposals').hidden = onBoard;
+  document.getElementById('tab-board').setAttribute('aria-selected', String(onBoard));
+  document.getElementById('tab-proposals').setAttribute('aria-selected', String(!onBoard));
+  if (!onBoard) renderProposals();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.getElementById('tab-board').addEventListener('click', () => showView('board'));
+document.getElementById('tab-proposals').addEventListener('click', () => showView('proposals'));
+document.getElementById('reset').addEventListener('click', () => { applyProposal(); });
+
+// ---- Boot -----------------------------------------------------------------
+(function boot() {
+  const d = new Date(DATA.date + 'T12:00:00Z');
+  const long = d.toLocaleDateString('en-US', {
+    weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC',
+  });
+  document.getElementById('date-line').textContent = long;
+
+  const off = DATA.internsOffToday.map(p => p.name).join(', ');
+  document.getElementById('subtitle').innerHTML =
+    DATA.patients.length + ' patients · ' + DATA.interns.length + ' interns in · ' +
+    DATA.teams.length + ' teams' +
+    (off ? ' · <span class="off">off today: ' + off + '</span>' : '');
+
+  renderProposals();
+  applyProposal();
+  showView('proposals');
+})();
+</script>
