@@ -1,0 +1,20 @@
+{
+  "name": "assigninantor3000",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Daily patient assignment scheduler - continuity-aware assignment of patients to teams and interns",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "demo": "tsx src/demo.ts",
+    "mockup": "tsx tools/build-mockup.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.2.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}
